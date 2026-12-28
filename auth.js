@@ -15,3 +15,11 @@ window.laVerifyOtp=async()=>{try{if(!confirmation)throw Error('Request OTP first
 window.laLogout=async()=>{await signOut(auth);closeLuxeAuth()};
 onAuthStateChanged(auth,u=>{const b=document.querySelector('.actions button[aria-label="Account"],.actions button[aria-label="Sign in or account"]');if(b){b.onclick=window.openLuxeAuth;b.setAttribute('aria-label',u?'My account':'Sign in or account')}});
 box.addEventListener('click',e=>{if(e.target===box)closeLuxeAuth()});
+// Capture the storefront account-button click before its legacy inline go('account') handler.
+document.addEventListener('click', event => {
+  const button = event.target && event.target.closest && event.target.closest('.actions button[aria-label="Account"], .actions button[aria-label="Sign in or account"], .actions button[aria-label="My account"]');
+  if (!button) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  window.openLuxeAuth();
+}, true);
