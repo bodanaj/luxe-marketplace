@@ -157,8 +157,7 @@ function showDashboard(user,tab='overview',updateRoute=true){
 }
 window.laDashboardTab=tab=>{if(auth.currentUser)showDashboard(auth.currentUser,tab)};
 window.laAccountHome=()=>{history.pushState({},'', '/');accountPage.classList.remove('active');document.body.classList.remove('luxe-account-route');};
-const routeAccount=()=>{const p=location.pathname.replace(/\/+$/,'')||'/';if(p==='/account'||p==='/account/profile'||p==='/account/orders'){const tab=p.endsWith('/profile')?'profile':p.endsWith('/orders')?'orders':'overview';if(auth.currentUser)showDashboard(auth.currentUser,tab,false);else{accountPage.classList.remove('active');document.body.classList.remove('luxe-account-route');box.classList.add('open');laMode('login');msg('Please sign in to view your account.')}}else{accountPage.classList.remove('active');document.body.classList.remove('luxe-account-route')}};
-window.addEventListener('popstate',routeAccount);
+const routeAccount=()=>{const p=location.pathname.replace(/\/+$/,'')||'/';if(p==='/account'||p==='/account/profile'||p==='/account/orders'){const tab=p.endsWith('/profile')?'profile':p.endsWith('/orders')?'orders':'overview';if(auth.currentUser)showDashboard(auth.currentUser,tab,false);else{accountPage.classList.remove('active');document.body.classList.remove('luxe-account-route');box.classList.add('open');laMode('login');msg('Please sign in to view your account.')}}else{accountPage.classList.remove('active');document.body.classList.remove('luxe-account-route')}};window.addEventListener('popstate',routeAccount);
 function showAccount(user){showDashboard(user,'overview')}
 function resetViews(){
   $('la-tabs').hidden=false;$('la-form').hidden=false;$('la-reset').hidden=true;
