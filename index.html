@@ -15,5 +15,11 @@
 @media(max-width:1000px){.category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 14px}.category img{width:116px;height:116px;flex-basis:116px}.category span{font-size:12px}.toolbar{gap:9px}}
 @media(max-width:640px){.category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;padding:8px 0 14px;margin:0;overflow:visible}.category{gap:8px}.category img{width:100px;height:100px;flex-basis:100px}.category span{font-size:11px;line-height:1.25}.filters{flex-basis:100%;margin-right:-14px;padding-right:14px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.toolbar{align-items:stretch}.toolbar>input,.toolbar>select{flex:1 1 100%;width:100%;min-width:0}.chip{padding:9px 13px}}
 @media(max-width:380px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.category img{width:112px;height:112px;flex-basis:112px}}
+.catalog-pagination{display:flex;align-items:center;justify-content:center;gap:14px;margin:28px auto 8px;padding:14px 0;border-top:1px solid rgba(120,120,120,.16)}
+.catalog-pagination .page-btn{border:1px solid rgba(120,120,120,.35);background:transparent;color:inherit;border-radius:999px;padding:10px 20px;font:inherit;cursor:pointer}
+.catalog-pagination .page-btn:disabled{opacity:.35;cursor:not-allowed}
+.catalog-pagination .page-status{font-size:13px;color:inherit;white-space:nowrap}
+@media(max-width:640px){.catalog-pagination{gap:10px;margin-top:20px}.catalog-pagination .page-btn{padding:9px 15px;font-size:12px}}
 
-`;document.head.append(ux);let s=document.createElement("script");s.type="module";s.src="/auth.js";document.body.append(s)}).catch(()=>document.body.textContent="LUXE is temporarily unavailable. Please refresh.");</script></body></html>
+
+`;document.head.append(ux);let perf=document.createElement("script");perf.src="/performance.js";perf.onload=()=>{let s=document.createElement("script");s.type="module";s.src="/auth.js";document.body.append(s)};document.body.append(perf)}).catch(()=>document.body.textContent="LUXE is temporarily unavailable. Please refresh.");</script></body></html>
