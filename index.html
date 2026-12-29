@@ -22,10 +22,9 @@
 @media(max-width:640px){.catalog-pagination{gap:10px;margin-top:20px}.catalog-pagination .page-btn{padding:9px 15px;font-size:12px}}
 
 
-`ux.textContent+=`
 /* Theme-matched soft grey product image surfaces across all routes */
 .product-media{background:#e9eaec!important}
 .product-media img{background-color:#e9eaec}
 .detail img{background-color:#e9eaec!important}
 .cart-row img{background-color:#e9eaec}
-`;;document.head.append(ux);let perf=document.createElement("script");perf.src="/performance.js";const finishCatalogLoad=()=>{window.dispatchEvent(new Event("hashchange"));let authScript=document.createElement("script");authScript.type="module";authScript.src="/auth.js";document.body.append(authScript)};perf.onload=finishCatalogLoad;perf.onerror=finishCatalogLoad;document.body.append(perf)}).catch(()=>document.body.textContent="LUXE is temporarily unavailable. Please refresh.");</script></body></html>
+`;document.head.append(ux);let perf=document.createElement("script");perf.src="/performance.js";const finishCatalogLoad=()=>{window.dispatchEvent(new Event("hashchange"));let authScript=document.createElement("script");authScript.type="module";authScript.src="/auth.js";document.body.append(authScript)};perf.onload=finishCatalogLoad;perf.onerror=finishCatalogLoad;document.body.append(perf)}).catch(()=>document.body.textContent="LUXE is temporarily unavailable. Please refresh.");</script></body></html>
