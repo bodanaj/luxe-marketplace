@@ -41,7 +41,11 @@ style.textContent=`
 .la-status{font-size:13px;line-height:1.5;margin:8px 0;color:#52647a}
 #la-recaptcha{margin:12px 0;min-height:0}
 `;
-document.head.append(style);
+style.textContent+=`
+.la-dashboard{width:min(1040px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:#f6f8fb;border-radius:22px;color:#172b45;box-shadow:0 24px 80px #071a3040}.la-dash-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 26px;background:#fff;border-bottom:1px solid #e7edf4}.la-dash-brand{font-size:20px;font-weight:800;letter-spacing:2px;color:#173b65}.la-dash-head small{display:block;color:#718096;font-size:12px;margin-top:3px}.la-dash-layout{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:510px}.la-dash-nav{padding:22px 14px;background:#fff;border-right:1px solid #e7edf4}.la-dash-nav button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:12px 14px;border-radius:10px;color:#52647a;font:600 14px inherit;cursor:pointer;margin:3px 0}.la-dash-nav button.active{background:#eaf2fb;color:#1e5ba6}.la-dash-main{padding:28px;min-width:0}.la-dash-main h2{margin:0 0 8px;color:#173b65;font-size:25px}.la-dash-muted{color:#718096;font-size:14px;line-height:1.55}.la-dash-welcome{background:linear-gradient(120deg,#173b65,#2870b9);color:white;border-radius:16px;padding:24px;margin:18px 0}.la-dash-welcome h3{font-size:21px;margin:0 0 6px;color:white}.la-dash-welcome p{margin:0;color:#e2edf9;font-size:14px}.la-dash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}.la-dash-tile,.la-dash-panel{background:#fff;border:1px solid #e7edf4;border-radius:14px;padding:18px;min-width:0}.la-dash-tile strong{display:block;color:#173b65;font-size:15px;margin-bottom:6px}.la-dash-tile span{font-size:13px;color:#718096;overflow-wrap:anywhere}.la-dash-panel{margin-top:16px}.la-dash-row{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #edf1f5;font-size:14px}.la-dash-row:last-child{border-bottom:0}.la-dash-row span:first-child{color:#718096}.la-dash-row strong{color:#263b54;text-align:right;overflow-wrap:anywhere}.la-dash-empty{text-align:center;padding:48px 20px;background:#fff;border:1px dashed #ccd7e4;border-radius:14px;margin-top:20px}.la-dash-empty strong{display:block;color:#173b65;font-size:17px;margin:10px 0 6px}.la-dash-empty p{margin:0;color:#718096;font-size:14px}.la-dash-signout{border:1px solid #dce5ef;background:#fff;color:#a23c45;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}.la-dash-close{border:0;background:#f0f3f7;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer;color:#263b54}.la-dashboard[hidden]{display:none!important}
+@media(max-width:680px){.la-dashboard{width:100%;max-height:calc(100dvh - 20px);border-radius:16px}.la-dash-head{padding:16px}.la-dash-layout{grid-template-columns:1fr;min-height:0}.la-dash-nav{display:flex;gap:6px;overflow-x:auto;padding:10px;border-right:0;border-bottom:1px solid #e7edf4}.la-dash-nav button{white-space:nowrap;width:auto;margin:0;padding:10px 12px}.la-dash-main{padding:18px 14px}.la-dash-main h2{font-size:21px}.la-dash-grid{gap:10px}.la-dash-tile,.la-dash-panel{padding:14px}.la-dash-welcome{padding:19px}}
+@media(max-width:380px){.la-dash-grid{grid-template-columns:1fr}.la-dash-head{gap:8px}}
+`;document.head.append(style);
 
 const box=document.createElement('div');
 box.id='luxe-auth';
@@ -72,6 +76,7 @@ box.innerHTML=`
     <button class="la-action" type="button" onclick="laMode('login')">Back to sign in</button>
   </div>
   <div id="la-account" hidden></div>
+  <div id="la-dashboard" class="la-dashboard" hidden></div>
   <div class="la-msg" id="la-message" role="status" aria-live="polite"></div>
 </section>`;
 document.body.append(box);
@@ -123,26 +128,36 @@ function accountMarkup(user){
     ${user.email&&!verified?'<p class="la-note">Please verify your email to help secure your account. Check your inbox and spam folder.</p><button class="la-action primary" type="button" onclick="laResendVerification()">Resend verification email</button>':''}
     <button class="la-action" type="button" onclick="laLogout()">Sign out</button>`;
 }
-function showAccount(user){
-  $('la-title').textContent='Your account';
-  $('la-subtitle').textContent='You are signed in to LUXE.';
-  $('la-tabs').hidden=true;
-  $('la-form').hidden=true;
-  $('la-reset').hidden=true;
-  $('la-account').hidden=false;
-  $('la-account').innerHTML=accountMarkup(user);
+function showDashboard(user,tab='overview'){
+  $('la-title').textContent='My Account';
+  $('la-subtitle').textContent='Manage your LUXE account.';
+  $('la-tabs').hidden=true;$('la-form').hidden=true;$('la-reset').hidden=true;$('la-account').hidden=true;
+  const dash=$('la-dashboard');dash.hidden=false;
+  const name=escapeHTML(user.displayName||'LUXE Customer');
+  const email=escapeHTML(user.email||'');
+  const created=user.metadata?.creationTime?new Date(user.metadata.creationTime).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'—';
+  const verified=user.emailVerified?'Verified':'Not verified';
+  const nav=(key,label)=>`<button type="button" class="${tab===key?'active':''}" onclick="laDashboardTab('${key}')">${label}</button>`;
+  let content='';
+  if(tab==='profile')content=`<h2>My Profile</h2><p class="la-dash-muted">Your personal account information.</p><div class="la-dash-panel"><div class="la-dash-row"><span>Full name</span><strong>${name}</strong></div><div class="la-dash-row"><span>Email address</span><strong>${email||'Not available'}</strong></div><div class="la-dash-row"><span>Email status</span><strong>${verified}</strong></div><div class="la-dash-row"><span>Member since</span><strong>${created}</strong></div></div>${user.email&&!user.emailVerified?'<button class="la-action primary" type="button" onclick="laResendVerification()">Resend verification email</button>':''}`;
+  else if(tab==='orders')content=`<h2>My Orders</h2><p class="la-dash-muted">View your LUXE purchase history and order updates.</p><div class="la-dash-empty"><div style="font-size:30px">▤</div><strong>No orders to display</strong><p>Your orders will appear here when they are available in your account.</p></div>`;
+  else content=`<h2>My Account</h2><p class="la-dash-muted">Welcome to your personal LUXE dashboard.</p><div class="la-dash-welcome"><h3>Hello, ${name}</h3><p>Welcome back. Your account is ready.</p></div><div class="la-dash-grid"><div class="la-dash-tile"><strong>My Profile</strong><span>${email||'Account details'} · ${verified}</span></div><div class="la-dash-tile"><strong>My Orders</strong><span>View your purchase history and updates</span></div></div><div class="la-dash-panel"><div class="la-dash-row"><span>Account email</span><strong>${email||'Not available'}</strong></div><div class="la-dash-row"><span>Member since</span><strong>${created}</strong></div></div>`;
+  dash.innerHTML=`<header class="la-dash-head"><div><div class="la-dash-brand">LUXE</div><small>MY ACCOUNT DASHBOARD</small></div><div style="display:flex;align-items:center;gap:10px"><button class="la-dash-signout" type="button" onclick="laLogout()">Sign out</button><button class="la-dash-close" type="button" aria-label="Close" onclick="closeLuxeAuth()">×</button></div></header><div class="la-dash-layout"><nav class="la-dash-nav">${nav('overview','Overview')}${nav('profile','My Profile')}${nav('orders','My Orders')}</nav><main class="la-dash-main">${content}</main></div>`;
 }
+window.laDashboardTab=tab=>{if(auth.currentUser)showDashboard(auth.currentUser,tab)};
+function showAccount(user){showDashboard(user,'overview')}
 function resetViews(){
   $('la-tabs').hidden=false;$('la-form').hidden=false;$('la-reset').hidden=true;
-  $('la-account').hidden=true;
+  $('la-account').hidden=true;$('la-dashboard').hidden=true;
   $('la-login-links').hidden=false;$('la-signup-note').hidden=true;
 }
 window.openLuxeAuth=()=>{
   box.classList.add('open');msg('');
-  if(auth.currentUser)showAccount(auth.currentUser);else laMode('login');
+  if(auth.currentUser)showDashboard(auth.currentUser);else laMode('login');
 };
 window.closeLuxeAuth=()=>box.classList.remove('open');
 window.laMode=m=>{
+  if(auth.currentUser){showDashboard(auth.currentUser);return;}
   mode=m;resetViews();$('la-name').hidden=m!=='signup';
   $('la-confirm-password').hidden=m!=='signup';
   $('la-password').autocomplete=m==='signup'?'new-password':'current-password';
@@ -175,7 +190,7 @@ window.laSubmit=async()=>{
       showAccount(auth.currentUser||credential.user);
       msg(!profileSaved?'Account created. Your profile name could not be saved; you can update it later.':!verificationSent?'Account created, but the verification email could not be sent. Use Resend verification email from your account.':'Account created. A verification link has been sent to your email.',profileSaved&&verificationSent);
     }else{
-      busy(true);await signInWithEmailAndPassword(auth,email,password);closeLuxeAuth();
+      busy(true);const credential=await signInWithEmailAndPassword(auth,email,password);showDashboard(credential.user);msg('You are signed in successfully.',true);
     }
   }catch(e){msg(e.message?.startsWith('Enter ')||e.message?.startsWith('Password')||e.message?.startsWith('Passwords')?e.message:friendlyError(e))}
   finally{busy(false)}
@@ -204,7 +219,7 @@ window.laLogout=async()=>{
 onAuthStateChanged(auth,user=>{
   const b=document.querySelector('.actions button[aria-label="Account"],.actions button[aria-label="Sign in or account"],.actions button[aria-label="My account"]');
   if(b){b.onclick=window.openLuxeAuth;b.setAttribute('aria-label',user?'My account':'Sign in or account');b.setAttribute('title',user?'My account':'Sign in');}
-  if(box.classList.contains('open')){if(user)showAccount(user);else laMode('login')}
+  if(box.classList.contains('open')){if(user)showDashboard(user);else laMode('login')}
 });
 box.addEventListener('click',e=>{if(e.target===box)closeLuxeAuth()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('open'))closeLuxeAuth()});
