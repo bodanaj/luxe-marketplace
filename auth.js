@@ -111,7 +111,7 @@ const friendlyError=e=>{
   return messages[code]||'Something went wrong. Please try again.';
 };
 
-const escapeHTML=value=>String(value??'').replace(/[&<>\"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[char]));
+const escapeHTML=value=>String(value??'').replace(/[&<>\"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[char]));
 function accountMarkup(user){
   const email=escapeHTML(user.email||user.phoneNumber||'');
   const displayName=escapeHTML(user.displayName||'Your LUXE account');
