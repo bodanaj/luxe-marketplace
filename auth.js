@@ -2,8 +2,7 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase
 import {
   getAuth,onAuthStateChanged,createUserWithEmailAndPassword,
   signInWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,
-  GoogleAuthProvider,signInWithPopup,RecaptchaVerifier,
-  signInWithPhoneNumber,updateProfile,signOut
+  updateProfile,signOut
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 
 const app=initializeApp({
@@ -62,10 +61,10 @@ box.innerHTML=`
     <input class="la-field" id="la-confirm-password" type="password" autocomplete="new-password" placeholder="Confirm password" aria-label="Confirm password" hidden>
     <div class="la-links" id="la-login-links">
       <button type="button" onclick="laReset()">Forgot password?</button>
-      <button type="button" onclick="laPhoneMode()">Use mobile OTP</button>
+
     </div>
     <button class="la-action primary" id="la-submit" type="button" onclick="laSubmit()">Sign in</button>
-    <button class="la-action" id="la-google" type="button" onclick="laGoogle()">Continue with Google</button>
+
     <p class="la-note" id="la-signup-note" hidden>By creating an account, you agree to use a valid email address. We’ll send you a verification link.</p>
   </div>
   <div id="la-reset" hidden>
@@ -73,22 +72,13 @@ box.innerHTML=`
     <button class="la-action primary" type="button" onclick="laSendReset()">Send password reset link</button>
     <button class="la-action" type="button" onclick="laMode('login')">Back to sign in</button>
   </div>
-  <div id="la-phone" hidden>
-    <input class="la-field" id="la-phone-number" type="tel" autocomplete="tel" placeholder="+91 mobile number" aria-label="Mobile number">
-    <div id="la-recaptcha"></div>
-    <button class="la-action primary" id="la-send-otp" type="button" onclick="laSendOtp()">Send OTP</button>
-    <input class="la-field" id="la-otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit SMS OTP" aria-label="SMS verification code" hidden>
-    <button class="la-action" id="la-verify-otp" type="button" onclick="laVerifyOtp()" hidden>Verify OTP</button>
-    <button class="la-action" type="button" onclick="laPhoneMode(false)">Back</button>
-    <p class="la-note">Use your full number with country code, for example +91XXXXXXXXXX.</p>
-  </div>
   <div id="la-account" hidden></div>
   <div class="la-msg" id="la-message" role="status" aria-live="polite"></div>
 </section>`;
 document.body.append(box);
 
 const msg=(text,success=false)=>{const el=$('la-message');el.textContent=text;el.classList.toggle('success',success)};
-const busy=value=>{loading=value;['la-submit','la-google','la-send-otp','la-verify-otp'].forEach(id=>{const el=$(id);if(el)el.disabled=value})};
+const busy=value=>{loading=value;['la-submit'].forEach(id=>{const el=$(id);if(el)el.disabled=value})};
 const friendlyError=e=>{
   const code=e?.code||'';
   const messages={
@@ -109,9 +99,15 @@ const friendlyError=e=>{
     'auth/captcha-check-failed':'Security verification failed. Please try again.',
     'auth/network-request-failed':'Network error. Check your internet connection.',
     'auth/operation-not-allowed':'This sign-in method is not enabled in Firebase yet.',
-    'auth/requires-recent-login':'Please sign in again and retry this action.'
+    'auth/requires-recent-login':'Please sign in again and retry this action.',
+    'auth/invalid-api-key':'Firebase configuration error. Please contact support.',
+    'auth/configuration-not-found':'Email/password sign-in is not configured correctly in Firebase.',
+    'auth/internal-error':'Firebase could not complete the request. Please try again.',
+    'auth/unauthorized-domain':'This website domain is not authorized in Firebase.',
+    'auth/expired-action-code':'This verification or reset link has expired. Request a new one.',
+    'auth/invalid-action-code':'This verification or reset link is invalid. Request a new one.'
   };
-  return messages[code]||'Something went wrong. Please try again.';
+  return messages[code]||(code?`Request failed (${code}). Please try again or contact support.`:'Something went wrong. Please try again.');
 };
 
 const escapeHTML=value=>String(value??'').replace(/[&<>\"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[char]));
@@ -141,7 +137,7 @@ function showAccount(user){
 function resetViews(){
   $('la-tabs').hidden=false;$('la-form').hidden=false;$('la-reset').hidden=true;
   $('la-phone').hidden=true;$('la-account').hidden=true;
-  $('la-login-links').hidden=false;$('la-google').hidden=false;$('la-signup-note').hidden=true;
+  $('la-login-links').hidden=false;$('la-signup-note').hidden=true;
 }
 window.openLuxeAuth=()=>{
   box.classList.add('open');msg('');
@@ -158,7 +154,6 @@ window.laMode=m=>{
   $('la-login-tab').classList.toggle('active',m==='login');
   $('la-signup-tab').classList.toggle('active',m==='signup');
   $('la-login-links').hidden=m!=='login';
-  $('la-google').hidden=false;
   $('la-signup-note').hidden=m!=='signup';
   $('la-email').value='';$('la-password').value='';$('la-confirm-password').value='';$('la-name').value='';
   msg('');
@@ -175,10 +170,12 @@ window.laSubmit=async()=>{
       if(password!==confirm)throw Error('Passwords do not match.');
       busy(true);
       const credential=await createUserWithEmailAndPassword(auth,email,password);
-      await updateProfile(credential.user,{displayName:name});
-      try{await sendEmailVerification(credential.user);msg('Account created. A verification link has been sent to your email.',true)}
-      catch(e){msg('Account created, but the verification email could not be sent. Open your account and try Resend verification email.',false)}
+      let profileSaved=true;
+      try{await updateProfile(credential.user,{displayName:name})}catch(profileError){profileSaved=false}
+      let verificationSent=true;
+      try{await sendEmailVerification(credential.user)}catch(verificationError){verificationSent=false}
       showAccount(auth.currentUser||credential.user);
+      msg(!profileSaved?'Account created. Your profile name could not be saved; you can update it later.':!verificationSent?'Account created, but the verification email could not be sent. Use Resend verification email from your account.':'Account created. A verification link has been sent to your email.',profileSaved&&verificationSent);
     }else{
       busy(true);await signInWithEmailAndPassword(auth,email,password);closeLuxeAuth();
     }
@@ -200,40 +197,6 @@ window.laSendReset=async()=>{
 window.laResendVerification=async()=>{
   try{if(!auth.currentUser)throw Error('Please sign in again.');busy(true);await sendEmailVerification(auth.currentUser);msg('A new verification link has been sent.',true)}
   catch(e){msg(friendlyError(e))}
-  finally{busy(false)}
-};
-window.laGoogle=async()=>{
-  try{busy(true);await signInWithPopup(auth,new GoogleAuthProvider());closeLuxeAuth()}
-  catch(e){msg(friendlyError(e))}
-  finally{busy(false)}
-};
-window.laPhoneMode=async(v=true)=>{
-  msg('');
-  if(v){
-    $('la-form').hidden=true;$('la-phone').hidden=false;$('la-reset').hidden=true;$('la-tabs').hidden=true;
-    $('la-title').textContent='Sign in with mobile';$('la-subtitle').textContent='We’ll send a one-time password by SMS.';
-    if(!recaptcha){
-      try{recaptcha=new RecaptchaVerifier(auth,'la-recaptcha',{size:'normal'});await recaptcha.render()}
-      catch(e){msg(friendlyError(e));if(recaptcha){recaptcha.clear();recaptcha=null}}
-    }
-  }else{if(recaptcha){recaptcha.clear();recaptcha=null}confirmation=null;laMode('login')}
-};
-window.laSendOtp=async()=>{
-  if(loading)return;
-  try{
-    const phone=$('la-phone-number').value.trim();
-    if(!/^\+[1-9]\d{7,14}$/.test(phone))throw Error('Enter a valid mobile number with country code, such as +91XXXXXXXXXX.');
-    if(!recaptcha){recaptcha=new RecaptchaVerifier(auth,'la-recaptcha',{size:'normal'});await recaptcha.render()}
-    busy(true);confirmation=await signInWithPhoneNumber(auth,phone,recaptcha);
-    $('la-otp').hidden=false;$('la-verify-otp').hidden=false;$('la-send-otp').textContent='Resend OTP';
-    msg('OTP sent. Check your phone for the 6-digit code.',true);
-  }catch(e){msg(e.message?.startsWith('Enter a valid')?e.message:friendlyError(e));if(recaptcha){recaptcha.clear();recaptcha=null}}
-  finally{busy(false)}
-};
-window.laVerifyOtp=async()=>{
-  if(loading)return;
-  try{if(!confirmation)throw Error('Request an OTP first.');const otp=$('la-otp').value.trim();if(!/^\d{6}$/.test(otp))throw Error('Enter the 6-digit OTP.');busy(true);await confirmation.confirm(otp);closeLuxeAuth()}
-  catch(e){msg(['Request an OTP first.','Enter the 6-digit OTP.'].includes(e.message)?e.message:friendlyError(e))}
   finally{busy(false)}
 };
 window.laLogout=async()=>{
