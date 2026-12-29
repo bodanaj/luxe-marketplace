@@ -118,7 +118,7 @@ function accountMarkup(user){
   const verified=user.email?user.emailVerified:true;
   return `
     <div class="la-account">
-      <strong>${user.displayName||'Your LUXE account'}</strong>
+      <strong>${displayName}</strong>
       <div class="la-status">${email}</div>
       <div class="la-status">${user.email?(verified?'Email verified':'Email not verified'): 'Mobile number verified'}</div>
     </div>
