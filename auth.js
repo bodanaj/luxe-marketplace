@@ -20,9 +20,12 @@ let mode='login',confirmation=null,recaptcha=null,loading=false;
 
 const style=document.createElement('style');
 style.textContent=`
-#luxe-auth{display:none;position:fixed;inset:0;z-index:99999;background:#071a30bb;align-items:center;justify-content:center;padding:16px}
+#luxe-auth{display:none;position:fixed;inset:0;z-index:99999;background:#071a30bb;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #luxe-auth.open{display:flex}
-.la-card{width:min(460px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:22px;padding:26px;position:relative;box-shadow:0 24px 80px #071a3040;color:#203047}
+.la-card{width:min(460px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 24px));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;background:#fff;border-radius:22px;padding:26px;position:relative;margin:auto;box-shadow:0 24px 80px #071a3040;color:#203047}
+.la-field{font-size:16px}
+@media(max-width:600px){#luxe-auth{align-items:flex-start;padding: max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}.la-card{width:100%;max-height:calc(100vh - 20px);max-height:calc(100dvh - max(20px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 20px));padding:20px 18px;border-radius:18px}.la-card h2{margin-top:8px}.la-tabs{margin:12px 0}.la-field{margin:6px 0 10px;padding:12px}.la-msg{padding-bottom:2px}}
+@media(max-height:560px){#luxe-auth{align-items:flex-start}.la-card{margin:auto 0;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);padding:16px 18px}.la-card h2{margin:6px 0 4px}.la-card p{margin:6px 0}.la-tabs{margin:8px 0}.la-field{margin:4px 0 8px;padding:10px}.la-action{padding:10px;margin:3px 0}}
 .la-card h2{color:#102f57;margin:12px 0 6px}.la-card p{line-height:1.5;color:#66758a}
 .la-close{float:right;border:0;background:#f0f3f7;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer}
 .la-tabs{display:flex;gap:8px;margin:16px 0}.la-tabs button,.la-action{border:0;border-radius:10px;padding:12px;background:#edf3f9;color:#102f57;font-weight:700;cursor:pointer}
