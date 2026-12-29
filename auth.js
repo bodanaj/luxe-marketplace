@@ -130,13 +130,12 @@ function showAccount(user){
   $('la-tabs').hidden=true;
   $('la-form').hidden=true;
   $('la-reset').hidden=true;
-  $('la-phone').hidden=true;
   $('la-account').hidden=false;
   $('la-account').innerHTML=accountMarkup(user);
 }
 function resetViews(){
   $('la-tabs').hidden=false;$('la-form').hidden=false;$('la-reset').hidden=true;
-  $('la-phone').hidden=true;$('la-account').hidden=true;
+  $('la-account').hidden=true;
   $('la-login-links').hidden=false;$('la-signup-note').hidden=true;
 }
 window.openLuxeAuth=()=>{
@@ -160,7 +159,7 @@ window.laMode=m=>{
 };
 window.laSubmit=async()=>{
   if(loading)return;
-  const email=$('la-email').value.trim(),password=$('la-password').value;
+  const email=$('la-email').value.trim().toLowerCase(),password=$('la-password').value;
   try{
     if(!email||!password)throw Error('Enter your email address and password.');
     if(mode==='signup'){
