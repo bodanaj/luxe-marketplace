@@ -6,7 +6,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 
 const app=initializeApp({
-  apiKey:'AIzaSyCT9P9-lv16H2nXGx_kmj1ToelS8d4C_Jk',
+  apiKey:'AIzaSyCTP9S-lv16H2nXGx_kmj1ToelS8d4C_Jk',
   authDomain:'luxe-marketplace-f5a32.firebaseapp.com',
   projectId:'luxe-marketplace-f5a32',
   storageBucket:'luxe-marketplace-f5a32.firebasestorage.app',
