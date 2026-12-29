@@ -246,7 +246,15 @@ box.addEventListener('click',e=>{if(e.target===box)closeLuxeAuth()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('open'))closeLuxeAuth()});
 // Intercept the storefront's legacy account route before its inline click handler.
 document.addEventListener('click',event=>{
-  const button=event.target?.closest?.('.actions button[aria-label="Account"],.actions button[aria-label="Sign in or account"],.actions button[aria-label="My account"]');
-  if(!button)return;
-  event.preventDefault();event.stopImmediatePropagation();window.openLuxeAuth();
+  const target=event.target?.closest?.('.actions button[aria-label="Account"],.actions button[aria-label="Sign in or account"],.actions button[aria-label="My account"],.mobile-nav a[href="#account"],a[href="#account"]');
+  if(!target)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  if(location.hash==='#account')history.replaceState(null,'',location.pathname+location.search);
+  window.openLuxeAuth();
 },true);
+// Also handle direct visits, browser back/forward and links that set #account without a click.
+const openAccountRoute=()=>{
+  if(location.hash==='#account')window.openLuxeAuth();
+};
+window.addEventListener('hashchange',openAccountRoute);
+if(location.hash==='#account')setTimeout(openAccountRoute,0);
