@@ -23,6 +23,7 @@ style.textContent=`
 #luxe-auth.open{display:flex}
 .la-card{width:min(460px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 24px));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;background:#fff;border-radius:22px;padding:26px;position:relative;margin:auto;box-shadow:0 24px 80px #071a3040;color:#203047}
 .la-field{font-size:16px}
+.la-field[hidden]{display:none!important}
 @media(max-width:600px){#luxe-auth{align-items:flex-start;padding: max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}.la-card{width:100%;max-height:calc(100vh - 20px);max-height:calc(100dvh - max(20px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 20px));padding:20px 18px;border-radius:18px}.la-card h2{margin-top:8px}.la-tabs{margin:12px 0}.la-field{margin:6px 0 10px;padding:12px}.la-msg{padding-bottom:2px}}
 @media(max-height:560px){#luxe-auth{align-items:flex-start}.la-card{margin:auto 0;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);padding:16px 18px}.la-card h2{margin:6px 0 4px}.la-card p{margin:6px 0}.la-tabs{margin:8px 0}.la-field{margin:4px 0 8px;padding:10px}.la-action{padding:10px;margin:3px 0}}
 .la-card h2{color:#102f57;margin:12px 0 6px}.la-card p{line-height:1.5;color:#66758a}
@@ -61,10 +62,8 @@ box.innerHTML=`
     <input class="la-field" id="la-confirm-password" type="password" autocomplete="new-password" placeholder="Confirm password" aria-label="Confirm password" hidden>
     <div class="la-links" id="la-login-links">
       <button type="button" onclick="laReset()">Forgot password?</button>
-
     </div>
     <button class="la-action primary" id="la-submit" type="button" onclick="laSubmit()">Sign in</button>
-
     <p class="la-note" id="la-signup-note" hidden>By creating an account, you agree to use a valid email address. We’ll send you a verification link.</p>
   </div>
   <div id="la-reset" hidden>
@@ -110,7 +109,7 @@ const friendlyError=e=>{
   return messages[code]||(code?`Request failed (${code}). Please try again or contact support.`:'Something went wrong. Please try again.');
 };
 
-const escapeHTML=value=>String(value??'').replace(/[&<>\"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[char]));
+const escapeHTML=value=>String(value??'').replace(/[&<>\\\"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','\\\"':'&quot;',"'":'&#39;'}[char]));
 function accountMarkup(user){
   const email=escapeHTML(user.email||user.phoneNumber||'');
   const displayName=escapeHTML(user.displayName||'Your LUXE account');
@@ -209,7 +208,6 @@ onAuthStateChanged(auth,user=>{
 });
 box.addEventListener('click',e=>{if(e.target===box)closeLuxeAuth()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('open'))closeLuxeAuth()});
-// Intercept the storefront's legacy account route before its inline click handler.
 document.addEventListener('click',event=>{
   const target=event.target?.closest?.('.actions button[aria-label="Account"],.actions button[aria-label="Sign in or account"],.actions button[aria-label="My account"],.mobile-nav a[href="#account"],a[href="#account"]');
   if(!target)return;
@@ -217,9 +215,6 @@ document.addEventListener('click',event=>{
   if(location.hash==='#account')history.replaceState(null,'',location.pathname+location.search);
   window.openLuxeAuth();
 },true);
-// Also handle direct visits, browser back/forward and links that set #account without a click.
-const openAccountRoute=()=>{
-  if(location.hash==='#account')window.openLuxeAuth();
-};
+const openAccountRoute=()=>{if(location.hash==='#account')window.openLuxeAuth()};
 window.addEventListener('hashchange',openAccountRoute);
 if(location.hash==='#account')setTimeout(openAccountRoute,0);
