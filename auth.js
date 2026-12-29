@@ -123,7 +123,7 @@ const friendlyError=e=>{
   return messages[code]||(code?`Request failed (${code}). Please try again or contact support.`:'Something went wrong. Please try again.');
 };
 
-const escapeHTML=value=>String(value??'').replace(/[&<>\\\"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','\\\"':'&quot;',"'":'&#39;'}[char]));
+const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 function accountMarkup(user){
   const email=escapeHTML(user.email||user.phoneNumber||'');
   const displayName=escapeHTML(user.displayName||'Your LUXE account');
@@ -157,7 +157,7 @@ function showDashboard(user,tab='overview',updateRoute=true){
 }
 window.laDashboardTab=tab=>{if(auth.currentUser)showDashboard(auth.currentUser,tab)};
 window.laAccountHome=()=>{history.pushState({},'', '/');accountPage.classList.remove('active');document.body.classList.remove('luxe-account-route');};
-const routeAccount=()=>{const p=location.pathname.replace(/\\/+$/,'')||'/';if(p==='/account'||p==='/account/profile'||p==='/account/orders'){const tab=p.endsWith('/profile')?'profile':p.endsWith('/orders')?'orders':'overview';if(auth.currentUser)showDashboard(auth.currentUser,tab,false);else{accountPage.classList.remove('active');document.body.classList.remove('luxe-account-route');box.classList.add('open');laMode('login');msg('Please sign in to view your account.')}}else{accountPage.classList.remove('active');document.body.classList.remove('luxe-account-route')}};
+const routeAccount=()=>{const p=location.pathname.replace(/\/+$/,'')||'/';if(p==='/account'||p==='/account/profile'||p==='/account/orders'){const tab=p.endsWith('/profile')?'profile':p.endsWith('/orders')?'orders':'overview';if(auth.currentUser)showDashboard(auth.currentUser,tab,false);else{accountPage.classList.remove('active');document.body.classList.remove('luxe-account-route');box.classList.add('open');laMode('login');msg('Please sign in to view your account.')}}else{accountPage.classList.remove('active');document.body.classList.remove('luxe-account-route')}};
 window.addEventListener('popstate',routeAccount);
 function showAccount(user){showDashboard(user,'overview')}
 function resetViews(){
