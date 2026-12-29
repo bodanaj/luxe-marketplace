@@ -37,3 +37,19 @@ shop = function(cat) {
     <p class="muted" style="font-size:11px;margin-top:24px">Prices are illustrative demo values, not live seller prices. Product images are representative category imagery, not verified manufacturer SKU photos. Stock is not connected.</p>
   </div>`;
 };
+
+
+/* Apply consistent image loading to every storefront route after each render. */
+const luxeOriginalRender = render;
+render = function(...args) {
+  luxeOriginalRender.apply(this, args);
+  const route = decodeURIComponent(location.hash.slice(1) || "home").split("/")[0];
+  const images = document.querySelectorAll("#app img");
+  images.forEach((image, index) => {
+    image.decoding = "async";
+    if (!image.alt) image.alt = "LUXE product image";
+    const isPrimaryImage = index === 0 && (route === "product" || route === "cart");
+    image.loading = isPrimaryImage ? "eager" : "lazy";
+    image.fetchPriority = isPrimaryImage ? "high" : "low";
+  });
+};
