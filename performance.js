@@ -3,7 +3,7 @@ let catalogPage = 1;
 let luxeLastCategory = null;
 const luxeOriginalCard = card;
 card = function(product) {
-  return luxeOriginalCard(product).replace('<img loading="lazy"', '<img loading="lazy" decoding="async" width="600" height="600"');
+  return luxeOriginalCard(product).replace('<img loading="lazy"', '<img loading="lazy" decoding="async" fetchpriority="low" width="600" height="600"');
 };
 shop = function(cat) {
   if (luxeLastCategory !== cat) { catalogPage = 1; luxeLastCategory = cat; }
