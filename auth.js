@@ -111,8 +111,10 @@ const friendlyError=e=>{
   return messages[code]||'Something went wrong. Please try again.';
 };
 
+const escapeHTML=value=>String(value??'').replace(/[&<>\"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[char]));
 function accountMarkup(user){
-  const email=user.email||user.phoneNumber||'';
+  const email=escapeHTML(user.email||user.phoneNumber||'');
+  const displayName=escapeHTML(user.displayName||'Your LUXE account');
   const verified=user.email?user.emailVerified:true;
   return `
     <div class="la-account">
@@ -153,7 +155,7 @@ window.laMode=m=>{
   $('la-login-tab').classList.toggle('active',m==='login');
   $('la-signup-tab').classList.toggle('active',m==='signup');
   $('la-login-links').hidden=m!=='login';
-  $('la-google').hidden=m==='signup';
+  $('la-google').hidden=false;
   $('la-signup-note').hidden=m!=='signup';
   $('la-email').value='';$('la-password').value='';$('la-confirm-password').value='';$('la-name').value='';
   msg('');
